@@ -1,0 +1,513 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Vue 现代化页面</title>
+    <script src="https://unpkg.com/vue@3/dist/vue.global.js"></script>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            color: #333;
+        }
+
+        .app-container {
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .header {
+            text-align: center;
+            margin-bottom: 40px;
+            animation: fadeInDown 1s ease-out;
+        }
+
+        .header h1 {
+            color: white;
+            font-size: 3rem;
+            margin-bottom: 10px;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.3);
+        }
+
+        .header p {
+            color: rgba(255,255,255,0.9);
+            font-size: 1.2rem;
+        }
+
+        .main-content {
+            max-width: 1200px;
+            margin: 0 auto;
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 30px;
+            animation: fadeInUp 1s ease-out 0.3s both;
+        }
+
+        .card {
+            background: rgba(255,255,255,0.95);
+            border-radius: 20px;
+            padding: 30px;
+            box-shadow: 0 15px 35px rgba(0,0,0,0.1);
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255,255,255,0.2);
+            transition: all 0.3s ease;
+        }
+
+        .card:hover {
+            transform: translateY(-10px);
+            box-shadow: 0 25px 50px rgba(0,0,0,0.2);
+        }
+
+        .card-header {
+            display: flex;
+            align-items: center;
+            margin-bottom: 20px;
+        }
+
+        .card-icon {
+            font-size: 2rem;
+            margin-right: 15px;
+            color: #667eea;
+        }
+
+        .card h3 {
+            color: #333;
+            font-size: 1.5rem;
+        }
+
+        .todo-app {
+            margin-top: 20px;
+        }
+
+        .todo-input {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 20px;
+        }
+
+        .todo-input input {
+            flex: 1;
+            padding: 12px;
+            border: 2px solid #e0e0e0;
+            border-radius: 10px;
+            font-size: 1rem;
+            transition: border-color 0.3s ease;
+        }
+
+        .todo-input input:focus {
+            outline: none;
+            border-color: #667eea;
+        }
+
+        .btn {
+            padding: 12px 20px;
+            border: none;
+            border-radius: 10px;
+            font-size: 1rem;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .btn-primary {
+            background: linear-gradient(45deg, #667eea, #764ba2);
+            color: white;
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(102, 126, 234, 0.4);
+        }
+
+        .todo-list {
+            list-style: none;
+        }
+
+        .todo-item {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 15px;
+            margin-bottom: 10px;
+            background: #f8f9fa;
+            border-radius: 10px;
+            transition: all 0.3s ease;
+        }
+
+        .todo-item:hover {
+            background: #e9ecef;
+        }
+
+        .todo-item.completed {
+            opacity: 0.6;
+            text-decoration: line-through;
+        }
+
+        .todo-actions {
+            display: flex;
+            gap: 10px;
+        }
+
+        .btn-small {
+            padding: 8px 12px;
+            font-size: 0.9rem;
+        }
+
+        .btn-success {
+            background: #28a745;
+            color: white;
+        }
+
+        .btn-danger {
+            background: #dc3545;
+            color: white;
+        }
+
+        .counter-section {
+            text-align: center;
+        }
+
+        .counter-display {
+            font-size: 4rem;
+            font-weight: bold;
+            color: #667eea;
+            margin: 20px 0;
+        }
+
+        .counter-buttons {
+            display: flex;
+            gap: 15px;
+            justify-content: center;
+            flex-wrap: wrap;
+        }
+
+        .profile-card {
+            text-align: center;
+        }
+
+        .profile-avatar {
+            width: 120px;
+            height: 120px;
+            border-radius: 50%;
+            margin: 0 auto 20px;
+            background: linear-gradient(45deg, #667eea, #764ba2);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 3rem;
+            color: white;
+        }
+
+        .profile-info h4 {
+            margin-bottom: 10px;
+            color: #333;
+        }
+
+        .profile-info p {
+            color: #666;
+            margin-bottom: 20px;
+        }
+
+        .social-links {
+            display: flex;
+            justify-content: center;
+            gap: 15px;
+        }
+
+        .social-link {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            background: #667eea;
+            color: white;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            text-decoration: none;
+            transition: all 0.3s ease;
+        }
+
+        .social-link:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 5px 15px rgba(102, 126, 234, 0.4);
+        }
+
+        @keyframes fadeInDown {
+            from {
+                opacity: 0;
+                transform: translateY(-30px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        @keyframes fadeInUp {
+            from {
+                opacity: 0;
+                transform: translateY(30px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        @media (max-width: 768px) {
+            .header h1 {
+                font-size: 2rem;
+            }
+            
+            .main-content {
+                grid-template-columns: 1fr;
+                gap: 20px;
+            }
+            
+            .counter-buttons {
+                flex-direction: column;
+                align-items: center;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div id="app">
+        <div class="app-container">
+            <header class="header">
+                <h1>{{ title }}</h1>
+                <p>{{ subtitle }}</p>
+            </header>
+
+            <main class="main-content">
+                <!-- 待办事项卡片 -->
+                <div class="card">
+                    <div class="card-header">
+                        <i class="fas fa-tasks card-icon"></i>
+                        <h3>待办事项</h3>
+                    </div>
+                    <div class="todo-app">
+                        <div class="todo-input">
+                            <input 
+                                v-model="newTodo" 
+                                @keyup.enter="addTodo"
+                                placeholder="添加新的待办事项..."
+                                type="text"
+                            >
+                            <button @click="addTodo" class="btn btn-primary">
+                                <i class="fas fa-plus"></i> 添加
+                            </button>
+                        </div>
+                        <ul class="todo-list">
+                            <li 
+                                v-for="todo in todos" 
+                                :key="todo.id"
+                                :class="['todo-item', { completed: todo.completed }]"
+                            >
+                                <span>{{ todo.text }}</span>
+                                <div class="todo-actions">
+                                    <button 
+                                        @click="toggleTodo(todo.id)"
+                                        :class="['btn', 'btn-small', todo.completed ? 'btn-secondary' : 'btn-success']"
+                                    >
+                                        <i :class="todo.completed ? 'fas fa-undo' : 'fas fa-check'"></i>
+                                    </button>
+                                    <button 
+                                        @click="deleteTodo(todo.id)"
+                                        class="btn btn-small btn-danger"
+                                    >
+                                        <i class="fas fa-trash"></i>
+                                    </button>
+                                </div>
+                            </li>
+                        </ul>
+                        <p v-if="todos.length === 0" style="text-align: center; color: #666; margin-top: 20px;">
+                            暂无待办事项，添加一个开始吧！
+                        </p>
+                    </div>
+                </div>
+
+                <!-- 计数器卡片 -->
+                <div class="card">
+                    <div class="card-header">
+                        <i class="fas fa-calculator card-icon"></i>
+                        <h3>计数器</h3>
+                    </div>
+                    <div class="counter-section">
+                        <div class="counter-display">{{ counter }}</div>
+                        <div class="counter-buttons">
+                            <button @click="increment" class="btn btn-primary">
+                                <i class="fas fa-plus"></i> 增加
+                            </button>
+                            <button @click="decrement" class="btn btn-primary">
+                                <i class="fas fa-minus"></i> 减少
+                            </button>
+                            <button @click="reset" class="btn btn-primary">
+                                <i class="fas fa-refresh"></i> 重置
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 个人资料卡片 -->
+                <div class="card">
+                    <div class="card-header">
+                        <i class="fas fa-user card-icon"></i>
+                        <h3>个人资料</h3>
+                    </div>
+                    <div class="profile-card">
+                        <div class="profile-avatar">
+                            <i class="fas fa-user"></i>
+                        </div>
+                        <div class="profile-info">
+                            <h4>{{ profile.name }}</h4>
+                            <p>{{ profile.title }}</p>
+                            <p>{{ profile.description }}</p>
+                        </div>
+                        <div class="social-links">
+                            <a href="#" class="social-link">
+                                <i class="fab fa-github"></i>
+                            </a>
+                            <a href="#" class="social-link">
+                                <i class="fab fa-twitter"></i>
+                            </a>
+                            <a href="#" class="social-link">
+                                <i class="fab fa-linkedin"></i>
+                            </a>
+                            <a href="#" class="social-link">
+                                <i class="fas fa-envelope"></i>
+                            </a>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 统计信息卡片 -->
+                <div class="card">
+                    <div class="card-header">
+                        <i class="fas fa-chart-bar card-icon"></i>
+                        <h3>统计信息</h3>
+                    </div>
+                    <div style="text-align: center;">
+                        <div style="margin-bottom: 20px;">
+                            <h4 style="color: #667eea; font-size: 2rem;">{{ completedTodos }}</h4>
+                            <p>已完成任务</p>
+                        </div>
+                        <div style="margin-bottom: 20px;">
+                            <h4 style="color: #28a745; font-size: 2rem;">{{ pendingTodos }}</h4>
+                            <p>待完成任务</p>
+                        </div>
+                        <div>
+                            <h4 style="color: #764ba2; font-size: 2rem;">{{ totalClicks }}</h4>
+                            <p>总点击次数</p>
+                        </div>
+                    </div>
+                </div>
+            </main>
+        </div>
+    </div>
+
+    <script>
+        const { createApp, ref, computed } = Vue;
+
+        createApp({
+            setup() {
+                // 响应式数据
+                const title = ref('Vue 3 现代化页面');
+                const subtitle = ref('一个美观、现代的 Vue.js 单页应用示例');
+                
+                // 待办事项相关
+                const newTodo = ref('');
+                const todos = ref([
+                    { id: 1, text: '学习 Vue 3 Composition API', completed: false },
+                    { id: 2, text: '创建响应式界面', completed: true },
+                    { id: 3, text: '添加现代化样式', completed: false }
+                ]);
+
+                // 计数器
+                const counter = ref(0);
+                const totalClicks = ref(0);
+
+                // 个人资料
+                const profile = ref({
+                    name: 'Vue 开发者',
+                    title: '前端工程师',
+                    description: '热爱创造美观、高效的用户界面'
+                });
+
+                // 计算属性
+                const completedTodos = computed(() => 
+                    todos.value.filter(todo => todo.completed).length
+                );
+
+                const pendingTodos = computed(() => 
+                    todos.value.filter(todo => !todo.completed).length
+                );
+
+                // 方法
+                const addTodo = () => {
+                    if (newTodo.value.trim()) {
+                        todos.value.push({
+                            id: Date.now(),
+                            text: newTodo.value.trim(),
+                            completed: false
+                        });
+                        newTodo.value = '';
+                    }
+                };
+
+                const toggleTodo = (id) => {
+                    const todo = todos.value.find(t => t.id === id);
+                    if (todo) {
+                        todo.completed = !todo.completed;
+                    }
+                };
+
+                const deleteTodo = (id) => {
+                    todos.value = todos.value.filter(t => t.id !== id);
+                };
+
+                const increment = () => {
+                    counter.value++;
+                    totalClicks.value++;
+                };
+
+                const decrement = () => {
+                    counter.value--;
+                    totalClicks.value++;
+                };
+
+                const reset = () => {
+                    counter.value = 0;
+                    totalClicks.value++;
+                };
+
+                return {
+                    title,
+                    subtitle,
+                    newTodo,
+                    todos,
+                    counter,
+                    totalClicks,
+                    profile,
+                    completedTodos,
+                    pendingTodos,
+                    addTodo,
+                    toggleTodo,
+                    deleteTodo,
+                    increment,
+                    decrement,
+                    reset
+                };
+            }
+        }).mount('#app');
+    </script>
+</body>
+</html>
